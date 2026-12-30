@@ -36,6 +36,7 @@ import org.sonar.api.batch.sensor.issue.NewIssueLocation;
 import org.sonar.api.rule.RuleKey;
 
 import java.io.File;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -46,7 +47,9 @@ class PmdViolationRecorderTest {
     private final ActiveRules mockActiveRules = mock(ActiveRules.class);
     private final SensorContext mockContext = mock(SensorContext.class);
 
-    private final PmdViolationRecorder subject = new PmdViolationRecorder(spiedFs, mockActiveRules);
+    private final PmdViolationRecorder subject = new PmdViolationRecorder(spiedFs, mockActiveRules, () -> Map.of(
+            PmdConstants.LANGUAGE_JAVA_KEY, PmdConstants.MAIN_JAVA_REPOSITORY_KEY,
+            PmdConstants.LANGUAGE_APEX_KEY, PmdConstants.MAIN_APEX_REPOSITORY_KEY));
 
     @Test
     void should_convert_pmd_violation_to_sonar_violation() {

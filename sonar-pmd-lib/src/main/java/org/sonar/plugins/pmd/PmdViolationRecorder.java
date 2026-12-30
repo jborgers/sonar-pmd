@@ -16,24 +16,20 @@ import org.sonar.api.batch.sensor.issue.NewIssue;
 import org.sonar.api.batch.sensor.issue.NewIssueLocation;
 import org.sonar.api.rule.RuleKey;
 
-import java.util.Map;
 
 @ScannerSide
 public class PmdViolationRecorder {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PmdViolationRecorder.class);
 
-    private static final Map<String, String> REPOSITORY_KEY_BY_LANGUAGE = Map.of(
-            PmdConstants.LANGUAGE_JAVA_KEY, PmdConstants.MAIN_JAVA_REPOSITORY_KEY,
-            PmdConstants.LANGUAGE_KOTLIN_KEY, PmdConstants.MAIN_KOTLIN_REPOSITORY_KEY,
-            PmdConstants.LANGUAGE_APEX_KEY, PmdConstants.MAIN_APEX_REPOSITORY_KEY);
-
     private final FileSystem fs;
     private final ActiveRules activeRules;
+    private final RuleRepositories ruleRepositories;
 
-    public PmdViolationRecorder(FileSystem fs, ActiveRules activeRules) {
+    public PmdViolationRecorder(FileSystem fs, ActiveRules activeRules, RuleRepositories ruleRepositories) {
         this.fs = fs;
         this.activeRules = activeRules;
+        this.ruleRepositories = ruleRepositories;
     }
 
     public void saveViolation(RuleViolation pmdViolation, SensorContext context) {
@@ -85,7 +81,7 @@ public class PmdViolationRecorder {
     }
 
     private RuleKey findActiveRuleKeyFor(RuleViolation violation, InputFile inputFile) {
-        final String repositoryKey = REPOSITORY_KEY_BY_LANGUAGE.get(inputFile.language());
+        final String repositoryKey = ruleRepositories.repositoryKeyByLanguage().get(inputFile.language());
         if (repositoryKey == null) {
             LOGGER.warn("No PMD rule repository for language '{}' of file {}", inputFile.language(), inputFile);
             return null;

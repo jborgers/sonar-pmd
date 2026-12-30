@@ -21,12 +21,10 @@ package org.sonar.plugins.pmd;
 
 import net.sourceforge.pmd.*;
 import net.sourceforge.pmd.lang.LanguageVersion;
-import net.sourceforge.pmd.lang.java.JavaLanguageModule;
 import net.sourceforge.pmd.lang.rule.RuleSet;
 import net.sourceforge.pmd.renderers.EmptyRenderer;
 import net.sourceforge.pmd.reporting.Report;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 import org.sonar.api.batch.fs.InputFile;
 
 import java.nio.charset.Charset;
@@ -35,42 +33,17 @@ import java.util.*;
 
 public class PmdTemplate {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PmdTemplate.class);
-    private static final Map<String, String> JAVA_VERSIONS = prepareVersions();
-
-    private static Map<String, String> prepareVersions() {
-        final Map<String, String> versions = new HashMap<>();
-        versions.put("8", "1.8");
-        versions.put("1.9", "9");
-        versions.put("1.10", "10");
-        versions.put("1.11", "11");
-        versions.put("1.12", "12");
-        versions.put("1.13", "13");
-        versions.put("1.14", "14");
-        versions.put("1.15", "15");
-        versions.put("1.16", "16");
-        versions.put("1.17", "17");
-        versions.put("1.18", "18");
-        versions.put("1.19", "19");
-        versions.put("1.20", "20");
-        versions.put("1.21", "21");
-        versions.put("1.22", "22");
-        versions.put("1.23", "23");
-        versions.put("1.24", "24");
-        versions.put("1.25", "25");
-        versions.put("1.25-preview", "25-preview");
-        return versions;
-    }
-
     private final PMDConfiguration configuration;
 
     PmdTemplate(PMDConfiguration configuration) {
         this.configuration = configuration;
     }
 
-    public static PmdTemplate create(String javaVersion, ClassLoader classloader, Charset charset) {
+    public static PmdTemplate create(@Nullable LanguageVersion defaultVersion, ClassLoader classloader, Charset charset) {
         PMDConfiguration configuration = new PMDConfiguration();
-        configuration.setDefaultLanguageVersion(languageVersion(javaVersion));
+        if (defaultVersion != null) {
+            configuration.setDefaultLanguageVersion(defaultVersion);
+        }
         configuration.setClassLoader(classloader);
         configuration.setSourceEncoding(charset);
         configuration.setFailOnViolation(false);
@@ -78,20 +51,6 @@ public class PmdTemplate {
         configuration.setReportFormat(EmptyRenderer.NAME);
 
         return new PmdTemplate(configuration);
-    }
-
-    static LanguageVersion languageVersion(String javaVersion) {
-        String version = normalize(javaVersion);
-        LanguageVersion languageVersion = new JavaLanguageModule().getVersion(version);
-        if (languageVersion == null) {
-            throw new IllegalArgumentException("Unsupported Java version for PMD: " + version);
-        }
-        LOG.info("Java version: {}", version);
-        return languageVersion;
-    }
-
-    private static String normalize(String version) {
-        return JAVA_VERSIONS.getOrDefault(version, version);
     }
 
     PMDConfiguration configuration() {

@@ -22,6 +22,9 @@ package org.sonar.plugins.pmd.languages;
 import org.sonar.api.SonarEdition;
 import org.sonar.api.SonarRuntime;
 import org.sonar.api.config.Configuration;
+import org.sonar.plugins.pmd.util.LanguageDeclaration;
+
+import java.util.Set;
 
 /**
  * Decides whether this plugin has to declare the Apex language. SonarSource declares it itself from Enterprise Edition up,
@@ -39,8 +42,7 @@ public final class ApexLanguageDeclaration {
     }
 
     public static boolean isRequired(SonarRuntime runtime, Configuration configuration) {
-        final SonarEdition edition = runtime.getEdition();
-        final boolean editionWithoutApex = edition == SonarEdition.COMMUNITY || edition == SonarEdition.DEVELOPER;
-        return editionWithoutApex && configuration.getBoolean(DECLARE_LANGUAGE_KEY).orElse(true);
+        return LanguageDeclaration.isRequired(runtime, configuration, DECLARE_LANGUAGE_KEY,
+                Set.of(SonarEdition.COMMUNITY, SonarEdition.DEVELOPER));
     }
 }

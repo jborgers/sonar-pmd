@@ -19,6 +19,7 @@
  */
 package org.sonar.plugins.pmd;
 
+import net.sourceforge.pmd.lang.LanguageVersion;
 import net.sourceforge.pmd.reporting.Report;
 import org.sonar.api.batch.ScannerSide;
 import org.sonar.api.batch.fs.FileSystem;
@@ -66,5 +67,29 @@ public class PmdJavaExecutor extends AbstractPmdExecutor {
     protected URLClassLoader createClassloader() {
         Collection<File> classpathElements = classpathProvider.classpath();
         return ClassLoaderUtils.fromClasspath(classpathElements);
+    }
+
+    @Override
+    protected LanguageVersion getDefaultLanguageVersion() {
+        return JavaLanguageVersions.languageVersion(getSourceVersion());
+    }
+
+    /**
+     * Get the Java source version
+     * @return The Java source version
+     */
+    protected String getSourceVersion() {
+        String reqJavaVersion = settings.get(PmdConstants.JAVA_SOURCE_VERSION).orElse(PmdConstants.JAVA_SOURCE_VERSION_DEFAULT_VALUE);
+        String bareReqJavaVersion = reqJavaVersion;
+        if (reqJavaVersion.endsWith("-preview")) {
+            bareReqJavaVersion = reqJavaVersion.substring(0, reqJavaVersion.indexOf("-preview"));
+        }
+        String effectiveJavaVersion = bareReqJavaVersion;
+        if (Float.parseFloat(bareReqJavaVersion) >= Float.parseFloat(PmdConstants.JAVA_SOURCE_MINIMUM_UNSUPPORTED_VALUE)) {
+            effectiveJavaVersion = PmdConstants.JAVA_SOURCE_MAXIMUM_SUPPORTED_VALUE;
+            LOGGER.warn("Requested Java version {} ('{}') is not supported by PMD. Using maximum supported version: {}.",
+                    reqJavaVersion, PmdConstants.JAVA_SOURCE_VERSION, PmdConstants.JAVA_SOURCE_MAXIMUM_SUPPORTED_VALUE);
+        }
+        return effectiveJavaVersion;
     }
 }

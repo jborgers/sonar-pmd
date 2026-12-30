@@ -21,6 +21,7 @@ package org.sonar.plugins.pmd;
 
 import net.sourceforge.pmd.PMDConfiguration;
 import net.sourceforge.pmd.PMDVersion;
+import net.sourceforge.pmd.lang.LanguageVersion;
 import net.sourceforge.pmd.lang.rule.RuleSet;
 import net.sourceforge.pmd.lang.rule.RuleSetLoadException;
 import net.sourceforge.pmd.lang.rule.RuleSetLoader;
@@ -293,25 +294,13 @@ public abstract class AbstractPmdExecutor {
      * @return The PMD template
      */
     protected PmdTemplate createPmdTemplate(URLClassLoader classLoader) {
-        return PmdTemplate.create(getSourceVersion(), classLoader, fs.encoding());
+        return PmdTemplate.create(getDefaultLanguageVersion(), classLoader, fs.encoding());
     }
 
     /**
-     * Get the Java source version
-     * @return The Java source version
+     * @return The language version PMD has to assume, or null to use the default of each language
      */
-    protected String getSourceVersion() {
-        String reqJavaVersion = settings.get(PmdConstants.JAVA_SOURCE_VERSION).orElse(PmdConstants.JAVA_SOURCE_VERSION_DEFAULT_VALUE);
-        String bareReqJavaVersion = reqJavaVersion;
-        if (reqJavaVersion.endsWith("-preview")) {
-            bareReqJavaVersion = reqJavaVersion.substring(0, reqJavaVersion.indexOf("-preview"));
-        }
-        String effectiveJavaVersion = bareReqJavaVersion;
-        if (Float.parseFloat(bareReqJavaVersion) >= Float.parseFloat(PmdConstants.JAVA_SOURCE_MINIMUM_UNSUPPORTED_VALUE)) {
-            effectiveJavaVersion = PmdConstants.JAVA_SOURCE_MAXIMUM_SUPPORTED_VALUE;
-            LOGGER.warn("Requested Java version {} ('{}') is not supported by PMD. Using maximum supported version: {}.",
-                    reqJavaVersion, PmdConstants.JAVA_SOURCE_VERSION, PmdConstants.JAVA_SOURCE_MAXIMUM_SUPPORTED_VALUE);
-        }
-        return effectiveJavaVersion;
+    protected @Nullable LanguageVersion getDefaultLanguageVersion() {
+        return null;
     }
 }

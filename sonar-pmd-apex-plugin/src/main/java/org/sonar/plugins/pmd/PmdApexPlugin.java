@@ -39,7 +39,8 @@ public class PmdApexPlugin implements Plugin {
                 PmdApexExecutor.class,
                 PmdApexRulesDefinition.class,
                 PmdApexSonarWayProfile.class,
-                PmdViolationRecorder.class
+                PmdViolationRecorder.class,
+                ApexRuleRepositories.class
         );
 
         if (ApexLanguageDeclaration.isRequired(context.getRuntime(), context.getBootConfiguration())) {
