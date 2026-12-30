@@ -69,16 +69,16 @@
     <license.owner>SonarSource SA and others</license.owner>
     <license.mailto>mailto:jborgers AT jpinpoint DOT com; peter.paul.bakker AT stokpop DOT nl</license.mailto>
     <pmd.version>7.17.0</pmd.version>
-    <junit.jupiter.version>6.0.0</junit.jupiter.version>
+    <junit.jupiter.version>6.0.1</junit.jupiter.version>
     <mockito.version>5.20.0</mockito.version>
-    <assertj.version>3.27.6</assertj.version>
+    <assertj.version>3.27.7</assertj.version>
     <commons-lang3.version>3.19.0</commons-lang3.version>
     <staxmate.version>2.0.1</staxmate.version>
     <guava.version>33.5.0-jre</guava.version>
     <jdom2.version>2.0.6.1</jdom2.version>
     <!-- Sonar settings -->
-    <version.sonar-packaging.plugin>1.23.0.740</version.sonar-packaging.plugin>
-    <sonar-plugin-api-impl.version>25.10.0.114319</sonar-plugin-api-impl.version>
+    <version.sonar-packaging.plugin>1.24.0.2621</version.sonar-packaging.plugin>
+    <sonar-plugin-api-impl.version>25.11.0.114957</sonar-plugin-api-impl.version>
     <sonar-plugin-api.version>13.4.0.3221</sonar-plugin-api.version>
     <sonar-java.version>8.19.0.40387</sonar-java.version>
     <sslr.squid.bridge.version>2.7.1.392</sslr.squid.bridge.version>
@@ -91,12 +91,12 @@
     <maven.enforcer.plugin.version>3.6.2</maven.enforcer.plugin.version>
     <maven.surefire.plugin.version>3.5.4</maven.surefire.plugin.version>
     <maven.failsafe.plugin.version>3.5.4</maven.failsafe.plugin.version>
-    <maven.release.plugin.version>3.1.1</maven.release.plugin.version>
+    <maven.release.plugin.version>3.2.0</maven.release.plugin.version>
     <maven.source.plugin.version>3.3.1</maven.source.plugin.version>
     <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
     <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
     <maven.cleanup.plugin.version>3.5.0</maven.cleanup.plugin.version>
-    <sonar.maven.plugin.version>5.2.0.4988</sonar.maven.plugin.version>
+    <sonar.maven.plugin.version>5.3.0.6276</sonar.maven.plugin.version>
     <jacoco.maven.plugin.version>0.8.14</jacoco.maven.plugin.version>
     <flatten.maven.plugin.version>1.7.3</flatten.maven.plugin.version>
     <!-- Code Coverage -->
@@ -107,7 +107,7 @@
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <maven-resources-plugin.version>3.3.1</maven-resources-plugin.version>
     <slf4j-api.version>2.0.17</slf4j-api.version>
-    <commons-io.version>2.20.0</commons-io.version>
+    <commons-io.version>2.21.0</commons-io.version>
   </properties>
 
   <modules>
