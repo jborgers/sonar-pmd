@@ -19,6 +19,7 @@
  */
 package org.sonar.plugins.pmd;
 
+import org.sonar.plugins.pmd.util.ClassLoaderUtils;
 import net.sourceforge.pmd.reporting.Report;
 import org.sonar.api.batch.ScannerSide;
 import org.sonar.api.batch.fs.FileSystem;
@@ -61,6 +62,6 @@ public class PmdKotlinExecutor extends AbstractPmdExecutor {
     @Override
     protected URLClassLoader createClassloader() {
         // Create an empty URLClassLoader
-        return org.sonar.plugins.pmd.util.ClassLoaderUtils.empty();
+        return ClassLoaderUtils.empty();
     }
 }

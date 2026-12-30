@@ -1,5 +1,21 @@
 /*
- * Moved to lib to share between plugins.
+ * SonarQube PMD7 Plugin
+ * Copyright (C) 2012-2021 SonarSource SA and others
+ * mailto:jborgers AT jpinpoint DOT com; peter.paul.bakker AT stokpop DOT nl
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 package org.sonar.plugins.pmd.xml.factory;
 
@@ -14,6 +30,9 @@ import org.sonar.plugins.pmd.xml.PmdProperty;
 import org.sonar.plugins.pmd.xml.PmdRule;
 import org.sonar.plugins.pmd.xml.PmdRuleSet;
 
+/**
+ * Factory class to create {@link org.sonar.plugins.pmd.xml.PmdRuleSet} out of {@link org.sonar.api.batch.rule.ActiveRules}.
+ */
 public class ActiveRulesRuleSetFactory implements RuleSetFactory {
 
     private final ActiveRules activeRules;
@@ -54,8 +73,12 @@ public class ActiveRulesRuleSetFactory implements RuleSetFactory {
             return true;
         }
 
+        // Get the actual scope from the registry (based on XML rule definition)
         RuleScope ruleScope = scopeRegistry.getScope(activeRule.ruleKey().rule());
 
+        // Rule matches if:
+        // - Rule scope is ALL (applies to both MAIN and TEST)
+        // - Rule scope matches the target scope exactly
         return ruleScope == RuleScope.ALL || ruleScope == targetScope;
     }
 
@@ -71,6 +94,6 @@ public class ActiveRulesRuleSetFactory implements RuleSetFactory {
 
     @Override
     public void close() {
-        // no-op
+        // Unnecessary in this class.
     }
 }

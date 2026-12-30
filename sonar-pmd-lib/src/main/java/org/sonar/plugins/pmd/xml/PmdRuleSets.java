@@ -1,5 +1,21 @@
 /*
- * Shared in lib to avoid duplication across modules.
+ * SonarQube PMD7 Plugin
+ * Copyright (C) 2012-2021 SonarSource SA and others
+ * mailto:jborgers AT jpinpoint DOT com; peter.paul.bakker AT stokpop DOT nl
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 package org.sonar.plugins.pmd.xml;
 
@@ -23,6 +39,9 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
 
+/**
+ * Convenience class that creates {@link PmdRuleSet} instances out of the given input.
+ */
 public class PmdRuleSets {
 
     private static final Logger LOG = LoggerFactory.getLogger(PmdRuleSets.class);
@@ -36,7 +55,6 @@ public class PmdRuleSets {
             ClassLoader cl = PmdRuleSets.class.getClassLoader();
 
             loadPmdJavaAndKotlineRules(cl, registry);
-
             loadChildPmdPluginProvidedSonarRules(cl, registry);
 
             loadJPinpointPluginRules(cl, registry);
@@ -49,7 +67,6 @@ public class PmdRuleSets {
     }
 
     private static void loadPmdJavaAndKotlineRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
-        // Only load Java/Kotlin rule-scope resources if they exist on the classpath
         String javaPath = "org/sonar/plugins/pmd/rules-java.xml";
         String kotlinPath = "org/sonar/plugins/pmd/rules-kotlin.xml";
         if (cl.getResource(javaPath) != null) {
@@ -60,11 +77,8 @@ public class PmdRuleSets {
         }
     }
 
-    /**
-     * Needed for backwards compatibility for the child PMD plugin with JPinpoint rules
-     * Can be removed when the plugin has its own META-INF/sonar-pmd/sonar-pmd-rules-paths.txt
-     */
     private static void loadJPinpointPluginRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
+        // Load jPinpoint Sonar plugin sonar rules if present on classpath (new canonical path only)
         try {
             String jpinpointPath = "com/jpinpoint/sonar/rules/sonar-pmd-jpinpoint.xml";
             List<URL> found = new ArrayList<>();
@@ -83,6 +97,7 @@ public class PmdRuleSets {
 
     private static void loadChildPmdPluginProvidedSonarRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
         String indexResource = "META-INF/sonar-pmd/sonar-pmd-rules-paths.txt";
+        // Support a generic index file that child plugins can ship to declare arbitrary rule XML paths
         try {
             Enumeration<URL> indexUrls = cl.getResources(indexResource);
             int processedIndexes = 0;
@@ -115,6 +130,7 @@ public class PmdRuleSets {
         if (path.isEmpty() || path.startsWith("#")) {
             return;
         }
+        // Normalize leading slash for ClassLoader lookups
         if (path.startsWith("/")) {
             path = path.substring(1);
         }
@@ -130,10 +146,20 @@ public class PmdRuleSets {
 
     private PmdRuleSets() {}
 
+    /**
+     * @param configReader A character stream containing the data of the {@link PmdRuleSet}.
+     * @param messages     SonarQube validation messages - allow to inform the enduser about processing problems.
+     * @return An instance of PmdRuleSet. The output may be empty but never null.
+     */
     public static PmdRuleSet from(Reader configReader, ValidationMessages messages) {
         return createQuietly(new XmlRuleSetFactory(configReader, messages));
     }
 
+    /**
+     * @param activeRules   The currently active rules.
+     * @param repositoryKey The key identifier of the rule repository.
+     * @return An instance of PmdRuleSet. The output may be empty but never null.
+     */
     public static PmdRuleSet from(ActiveRules activeRules, String repositoryKey) {
         return from(activeRules, repositoryKey, RuleScope.ALL);
     }

@@ -7,10 +7,8 @@ import net.sourceforge.pmd.lang.rule.RuleSet;
 import net.sourceforge.pmd.reporting.Report;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.sonar.api.batch.fs.InputFile.Type;
 import org.sonar.api.batch.fs.internal.DefaultInputFile;
-import org.sonar.api.batch.fs.internal.TestInputFileBuilder;
 
 import java.net.URLClassLoader;
 
@@ -31,14 +29,7 @@ class PmdApexExecutorTest extends AbstractPmdExecutorTest {
                 pmdConfiguration,
                 settings.asConfig()
         );
-        pmdExecutor = Mockito.spy(realPmdExecutor);
-    }
-
-    protected static DefaultInputFile fileApex(String path, Type type) {
-        return TestInputFileBuilder.create("", path)
-                .setType(type)
-                .setLanguage(PmdConstants.LANGUAGE_APEX_KEY)
-                .build();
+        pmdExecutor = spy(realPmdExecutor);
     }
 
     @Override
@@ -93,7 +84,7 @@ class PmdApexExecutorTest extends AbstractPmdExecutorTest {
     }
 
     @Test
-    void should_create_empty_classloader() throws Exception {
+    void should_create_empty_classloader() {
         // When
         pmdExecutor.execute();
 

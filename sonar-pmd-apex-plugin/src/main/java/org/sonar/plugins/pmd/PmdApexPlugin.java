@@ -21,13 +21,13 @@ package org.sonar.plugins.pmd;
 
 import org.sonar.api.Plugin;
 import org.sonar.plugins.pmd.languages.ApexLanguage;
+import org.sonar.plugins.pmd.languages.ApexLanguageDeclaration;
 import org.sonar.plugins.pmd.languages.ApexLanguageProperties;
 import org.sonar.plugins.pmd.profile.PmdApexSonarWayProfile;
 import org.sonar.plugins.pmd.rule.PmdApexRulesDefinition;
 
 /**
- * Entry point for the PMD Apex plugin. Initially empty; Apex-specific components
- * will be moved here from the main plugin in subsequent steps.
+ * Entry point for the PMD Apex plugin.
  */
 public class PmdApexPlugin implements Plugin {
 
@@ -39,10 +39,12 @@ public class PmdApexPlugin implements Plugin {
                 PmdApexExecutor.class,
                 PmdApexRulesDefinition.class,
                 PmdApexSonarWayProfile.class,
-                ApexLanguage.class,
                 PmdViolationRecorder.class
         );
 
-        context.addExtensions(ApexLanguageProperties.getProperties());
+        if (ApexLanguageDeclaration.isRequired(context.getRuntime(), context.getBootConfiguration())) {
+            context.addExtension(ApexLanguage.class);
+            context.addExtensions(ApexLanguageProperties.getProperties());
+        }
     }
 }

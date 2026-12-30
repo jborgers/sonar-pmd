@@ -19,6 +19,16 @@
  */
 package org.sonar.plugins.pmd;
 
+import java.util.List;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import org.sonar.api.batch.fs.internal.TestInputFileBuilder;
+import org.sonar.api.batch.fs.InputFile;
+import org.junit.jupiter.api.io.TempDir;
+import net.sourceforge.pmd.lang.rule.RuleSetLoader;
+import net.sourceforge.pmd.lang.rule.RuleSet;
+import net.sourceforge.pmd.lang.LanguageRegistry;
 import net.sourceforge.pmd.lang.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -38,7 +48,7 @@ class PmdTemplateTest {
     })
     void verifyCanHandleJavaLanguageVersion(String javaVersion) {
         final Language language = PmdTemplate
-                .languageVersion(PmdConstants.LANGUAGE_JAVA_KEY, javaVersion)
+                .languageVersion(javaVersion)
                 .getLanguage();
 
         assertThat(language).isNotNull();
@@ -82,4 +92,19 @@ class PmdTemplateTest {
         assertThat(pmdTemplate.configuration().getSourceEncoding()).isEqualTo(StandardCharsets.UTF_16BE);
     }
 
+    @Test
+    void should_keep_configured_java_version_when_processing_files(@TempDir Path directory) throws IOException {
+        final Path source = Files.writeString(directory.resolve("A.java"), "class A {}");
+        final InputFile inputFile = TestInputFileBuilder.create("", directory.toFile(), source.toFile())
+                .setLanguage(PmdConstants.LANGUAGE_JAVA_KEY)
+                .build();
+        final PmdTemplate template = PmdTemplate.create("8", getClass().getClassLoader(), StandardCharsets.UTF_8);
+        final RuleSet ruleSet = new RuleSetLoader().loadFromResource("category/java/errorprone.xml");
+
+        template.process(List.of(inputFile), ruleSet);
+
+        final Language java = LanguageRegistry.PMD.getLanguageById(PmdConstants.LANGUAGE_JAVA_KEY);
+        assertThat(template.configuration().getLanguageVersionDiscoverer().getDefaultLanguageVersion(java).getVersion())
+                .isEqualTo("1.8");
+    }
 }

@@ -9,7 +9,7 @@ This directory contains scripts and configuration files used for generating and 
 This script generates XML rule files for PMD 7. It:
 - Processes rule definitions from PMD JARs
 - Converts Markdown documentation to HTML
-- Generates rules-java.xml and rules-kotlin.xml files
+- Generates rules-java.xml, rules-kotlin.xml and rules-apex.xml files
 - Uses rule alternatives defined in JSON files
 
 Usage: This script is typically executed during the build process to generate up-to-date rule definitions.
@@ -17,11 +17,11 @@ Usage: This script is typically executed during the build process to generate up
 From the project root directory:
 
 ```commandline
-./mvnw clean generate-resources -Pgenerate-pmd-rules -pl sonar-pmd-plugin -am
+./mvnw clean package -DskipTests -Pgenerate-pmd-rules -pl sonar-pmd-plugin -am
 ```
 
 Notes:
-- Regenerate `rules-java.xml` and `rules-kotlin.xml` and commit them with your change when you touch the generator or the Markdown converter, and again after merging such a change to master. The output is deterministic (the header has no date), so regenerating changes the files only when the content changes.
+- Regenerate `rules-java.xml`, `rules-kotlin.xml` and `rules-apex.xml` and commit them with your change when you touch the generator or the Markdown converter, and again after merging such a change to master. The output is deterministic (the header has no date), so regenerating changes the files only when the content changes.
 - The -am (also-make) flag is the Maven-native way to ensure dependent modules (like sonar-pmd-lib) are built in the reactor when you build only sonar-pmd-plugin with -pl.
 
 ### generate_release_notes.groovy

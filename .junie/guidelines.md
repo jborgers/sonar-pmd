@@ -10,11 +10,13 @@ The project is organized as a multi-module Maven project with the following modu
 
 1. **sonar-pmd-lib**: Core library containing the PMD rule definitions and integration logic
 2. **sonar-pmd-plugin**: The actual SonarQube plugin that gets packaged and deployed
-3. **integration-test**: Integration tests for the plugin
+3. **sonar-pmd-apex-plugin**: The separate SonarQube plugin for Apex rules
+4. **integration-test**: Integration tests for the plugins
 
 Key directories:
 - `/sonar-pmd-lib/src/main/java`: Core implementation classes
 - `/sonar-pmd-plugin/src/main/java`: Plugin-specific implementation
+- `/sonar-pmd-apex-plugin/src/main/java`: Apex plugin implementation
 - `/integration-test/src/test/java`: Integration tests
 
 ## Build Requirements
@@ -64,7 +66,7 @@ The project uses semantic versioning:
 ## Generate new rules files
 Use maven command:
 
-    ./mvnw generate-resources -Pgenerate-pmd-rules -pl sonar-pmd-plugin
+    ./mvnw clean package -DskipTests -Pgenerate-pmd-rules -pl sonar-pmd-plugin -am
 
 ## Integration tests
 The integration tests are run using the SonarQube Docker image.

@@ -55,7 +55,7 @@ jobs:
           # Ensure glob patterns expand to nothing (rather than literal strings) if no files match
           shopt -s nullglob
           # Only attach the plugin and lib jars to the GitHub Release
-          for f in sonar-pmd-plugin/target/sonar-pmd-plugin-*.jar sonar-pmd-lib/target/sonar-pmd-lib-*.jar; do
+          for f in sonar-pmd-plugin/target/sonar-pmd-plugin-*.jar sonar-pmd-apex-plugin/target/sonar-pmd-apex-plugin-*.jar sonar-pmd-lib/target/sonar-pmd-lib-*.jar; do
             if [ -e "$f" ]; then
               cp "$f" artifacts/
             fi

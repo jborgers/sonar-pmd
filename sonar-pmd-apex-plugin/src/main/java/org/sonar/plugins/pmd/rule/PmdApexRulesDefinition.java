@@ -3,6 +3,7 @@
  */
 package org.sonar.plugins.pmd.rule;
 
+import org.sonar.squidbridge.rules.SqaleXmlLoader;
 import org.sonar.api.server.rule.RulesDefinition;
 import org.sonar.api.utils.log.Logger;
 import org.sonar.api.utils.log.Loggers;
@@ -38,7 +39,7 @@ public final class PmdApexRulesDefinition implements RulesDefinition {
         }
 
         ExternalDescriptionLoader.loadHtmlDescriptions(repository, htmlDescriptionFolder);
-        org.sonar.squidbridge.rules.SqaleXmlLoader.load(repository, "/com/sonar/sqale/pmd-model-apex.xml");
+        SqaleXmlLoader.load(repository, "/com/sonar/sqale/pmd-model-apex.xml");
     }
 
     @Override

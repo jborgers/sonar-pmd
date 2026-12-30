@@ -120,7 +120,7 @@ public class PmdRuleSet {
     }
 
     // Overload that ensures the child is created within the given namespace
-    private void addChild(Element elt, String name, @Nullable String text, org.jdom2.Namespace ns) {
+    private void addChild(Element elt, String name, @Nullable String text, Namespace ns) {
         if (text != null) {
             elt.addContent(new Element(name, ns).setText(text));
         }

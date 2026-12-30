@@ -19,6 +19,7 @@
  */
 package org.sonar.plugins.pmd;
 
+import net.sourceforge.pmd.reporting.Report;
 import net.sourceforge.pmd.reporting.RuleViolation;
 import org.sonar.api.batch.fs.FilePredicates;
 import org.sonar.api.batch.fs.FileSystem;
@@ -73,7 +74,7 @@ public class PmdApexSensor implements Sensor {
         if (!shouldExecuteOnProject()) {
             return;
         }
-        net.sourceforge.pmd.reporting.Report apexReport = apexExecutor.execute();
+        Report apexReport = apexExecutor.execute();
         if (apexReport != null) {
             for (RuleViolation violation : apexReport.getViolations()) {
                 pmdViolationRecorder.saveViolation(violation, context);

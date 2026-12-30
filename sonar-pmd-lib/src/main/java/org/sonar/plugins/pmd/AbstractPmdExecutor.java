@@ -1,5 +1,21 @@
 /*
- * Shared abstract PMD executor moved to lib to be reused by plugins.
+ * SonarQube PMD7 Plugin
+ * Copyright (C) 2012-2021 SonarSource SA and others
+ * mailto:jborgers AT jpinpoint DOT com; peter.paul.bakker AT stokpop DOT nl
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 package org.sonar.plugins.pmd;
 
@@ -11,7 +27,6 @@ import net.sourceforge.pmd.lang.rule.RuleSetLoader;
 import net.sourceforge.pmd.reporting.FileAnalysisListener;
 import net.sourceforge.pmd.reporting.Report;
 import net.sourceforge.pmd.util.log.PmdReporter;
-
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -35,6 +50,9 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+/**
+ * Abstract base class for PMD executors that contains common functionality.
+ */
 public abstract class AbstractPmdExecutor {
 
     protected static final Logger LOGGER = LoggerFactory.getLogger(AbstractPmdExecutor.class);
@@ -56,6 +74,10 @@ public abstract class AbstractPmdExecutor {
         LOGGER.debug("Got FileAnalysisListener: {}", fal);
     }
 
+    /**
+     * Execute PMD analysis
+     * @return The PMD report containing the results of the analysis
+     */
     public Report execute() {
         final long startTimeMs = System.currentTimeMillis();
         LOGGER.info(getStartMessage(), PMDVersion.VERSION);
@@ -75,8 +97,16 @@ public abstract class AbstractPmdExecutor {
         return null;
     }
 
+    /**
+     * Get the start message for logging
+     * @return The start message
+     */
     protected abstract String getStartMessage();
 
+    /**
+     * Get the end message for logging
+     * @return The end message
+     */
     protected abstract String getEndMessage();
 
     protected Report executeLanguage(URLClassLoader classLoader, String languageKey, String repositoryKey) {
@@ -90,7 +120,6 @@ public abstract class AbstractPmdExecutor {
         }
 
         Consumer<FileAnalysisListener> fileAnalysisListenerConsumer = AbstractPmdExecutor::accept;
-
         Report unionReport = Report.buildReport(fileAnalysisListenerConsumer);
         unionReport = mainReport.map(unionReport::union).orElse(unionReport);
         unionReport = testReport.map(unionReport::union).orElse(unionReport);
@@ -100,10 +129,23 @@ public abstract class AbstractPmdExecutor {
         return unionReport;
     }
 
+    /**
+     * Create a classloader for PMD analysis
+     * @return The classloader
+     */
     protected abstract URLClassLoader createClassloader();
 
+    /**
+     * Execute PMD analysis with the given classloader
+     * @param classLoader The classloader to use
+     * @return The PMD report
+     */
     protected abstract Report executePmd(URLClassLoader classLoader);
 
+    /**
+     * Write debug information about the report
+     * @param r The report
+     */
     protected void writeDebugLine(Report r) {
         LOGGER.debug("Report (violations, suppressedViolations, processingErrors, configurationErrors): {}, {}, {}, {}", r.getViolations().size(), r.getSuppressedViolations().size(), r.getProcessingErrors().size(), r.getConfigurationErrors().size());
         if (!r.getViolations().isEmpty()) {
@@ -120,6 +162,12 @@ public abstract class AbstractPmdExecutor {
         }
     }
 
+    /**
+     * Get files of the given type and language
+     * @param fileType The file type (MAIN or TEST)
+     * @param languageKey The language key
+     * @return The files
+     */
     protected Iterable<InputFile> hasFiles(Type fileType, String languageKey) {
         final FilePredicates predicates = fs.predicates();
         return fs.inputFiles(
@@ -130,8 +178,16 @@ public abstract class AbstractPmdExecutor {
         );
     }
 
+    /**
+     * Execute PMD rules on the given files
+     * @param pmdFactory The PMD template
+     * @param files The files to analyze
+     * @param repositoryKey The repository key
+     * @return The report
+     */
     protected Optional<Report> executeRules(PmdTemplate pmdFactory, Iterable<InputFile> files, String repositoryKey, RuleScope scope) {
         if (!files.iterator().hasNext()) {
+            // Nothing to analyze
             LOGGER.debug("No files to analyze for {}", repositoryKey);
             return Optional.empty();
         }
@@ -139,6 +195,7 @@ public abstract class AbstractPmdExecutor {
         final RuleSet ruleSet = createRuleSet(repositoryKey, scope);
 
         if (ruleSet.size() < 1) {
+            // No rule
             LOGGER.debug("No rules to apply for {}", repositoryKey);
             return Optional.empty();
         }
@@ -147,6 +204,11 @@ public abstract class AbstractPmdExecutor {
         return Optional.ofNullable(pmdFactory.process(files, ruleSet));
     }
 
+    /**
+     * Create a ruleset for the given repository
+     * @param repositoryKey The repository key
+     * @return The ruleset
+     */
     protected RuleSet createRuleSet(String repositoryKey, RuleScope scope) {
         final String rulesXml = dumpXml(rulesProfile, repositoryKey, scope);
         final File ruleSetFile = pmdConfiguration.dumpXmlRuleSet(repositoryKey, rulesXml, scope);
@@ -161,6 +223,7 @@ public abstract class AbstractPmdExecutor {
     }
 
     private static RuleSet parseRuleSetWithReporter(PmdReporter reporter, String ruleSetFilePath) {
+        // no need to use reflection to enable withReporter method, see: https://github.com/pmd/pmd/issues/6126
         PMDConfiguration pmdConfiguration = new PMDConfiguration();
         pmdConfiguration.setReporter(reporter);
         RuleSetLoader loader = RuleSetLoader.fromPmdConfig(pmdConfiguration);
@@ -197,9 +260,9 @@ public abstract class AbstractPmdExecutor {
                     case TRACE:
                         LOGGER.trace(String.format(message, formatArgs));
                         break;
-                    default:
-                        LOGGER.warn("Unknown PMD log level: {} message: {}", level, String.format(message, formatArgs));
-                }
+                        default:
+                           LOGGER.warn("Unknown PMD log level: {} message: {}", level, String.format(message, formatArgs));
+                    }
             }
 
             @Override
@@ -210,6 +273,12 @@ public abstract class AbstractPmdExecutor {
         return reporter;
     }
 
+    /**
+     * Dump the rules to XML
+     * @param rulesProfile The active rules
+     * @param repositoryKey The repository key
+     * @return The XML
+     */
     protected String dumpXml(ActiveRules rulesProfile, String repositoryKey, RuleScope scope) {
         final StringWriter writer = new StringWriter(2048);
         final PmdRuleSet ruleSet = PmdRuleSets.from(rulesProfile, repositoryKey, scope);
@@ -218,10 +287,19 @@ public abstract class AbstractPmdExecutor {
         return writer.toString();
     }
 
+    /**
+     * Create a PMD template
+     * @param classLoader The classloader
+     * @return The PMD template
+     */
     protected PmdTemplate createPmdTemplate(URLClassLoader classLoader) {
         return PmdTemplate.create(getSourceVersion(), classLoader, fs.encoding());
     }
 
+    /**
+     * Get the Java source version
+     * @return The Java source version
+     */
     protected String getSourceVersion() {
         String reqJavaVersion = settings.get(PmdConstants.JAVA_SOURCE_VERSION).orElse(PmdConstants.JAVA_SOURCE_VERSION_DEFAULT_VALUE);
         String bareReqJavaVersion = reqJavaVersion;

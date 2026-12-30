@@ -1,0 +1,63 @@
+/*
+ * SonarQube PMD7 Plugin
+ * Copyright (C) 2012-2021 SonarSource SA and others
+ * mailto:jborgers AT jpinpoint DOT com; peter.paul.bakker AT stokpop DOT nl
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU Lesser General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with this program; if not, write to the Free Software Foundation,
+ * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ */
+package org.sonar.plugins.pmd;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.sonar.api.Plugin;
+import org.sonar.api.SonarEdition;
+import org.sonar.api.SonarQubeSide;
+import org.sonar.api.SonarRuntime;
+import org.sonar.api.config.internal.MapSettings;
+import org.sonar.api.internal.PluginContextImpl;
+import org.sonar.api.internal.SonarRuntimeImpl;
+import org.sonar.api.utils.Version;
+import org.sonar.plugins.pmd.languages.ApexLanguage;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class PmdApexPluginTest {
+
+    @ParameterizedTest
+    @CsvSource(nullValues = "unset", value = {
+            "COMMUNITY, unset, true",
+            "DEVELOPER, unset, true",
+            "ENTERPRISE, unset, false",
+            "DATACENTER, unset, false",
+            "COMMUNITY, false, false",
+            "COMMUNITY, true, true",
+            "ENTERPRISE, true, false",
+    })
+    void should_declare_apex_only_when_sonarqube_does_not(SonarEdition edition, String setting, boolean declared) {
+        final SonarRuntime runtime = SonarRuntimeImpl.forSonarQube(Version.create(10, 0), SonarQubeSide.SERVER, edition);
+        final MapSettings settings = new MapSettings();
+        if (setting != null) {
+            settings.setProperty("sonar.pmd.apex.declareLanguage", setting);
+        }
+        final Plugin.Context context = new PluginContextImpl.Builder()
+                .setSonarRuntime(runtime)
+                .setBootConfiguration(settings.asConfig())
+                .build();
+
+        new PmdApexPlugin().define(context);
+
+        assertThat(context.getExtensions().contains(ApexLanguage.class)).isEqualTo(declared);
+    }
+}
