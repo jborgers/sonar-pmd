@@ -20,11 +20,12 @@ Key directories:
 - `/integration-test/src/test/java`: Integration tests
 
 ## Build Requirements
-- Java 17 is required to build the plugin
+- Java 17 is required to build the plugin; the build rejects Java 25
+- Run the integration tests with Java 17: SonarQube 9.9 does not start on Java 21
 - Maven 3.8+ is required
 
 ## Testing Guidelines
-When making changes to the plugin, Junie should:
+When making changes to the plugin:
 
 1. **Run unit tests** to verify that the changes don't break existing functionality:
    ```
@@ -69,5 +70,5 @@ Use maven command:
     ./mvnw clean package -DskipTests -Pgenerate-pmd-rules -pl sonar-pmd-plugin -am
 
 ## Integration tests
-The integration tests are run using the SonarQube Docker image.
-Do not run the integration tests during Junie sessions unless it is the very last step to verify the plugins.
+The integration tests download SonarQube and run it locally.
+They are slow: run them only as the last step to verify the plugins.
