@@ -19,6 +19,16 @@
  */
 package org.sonar.plugins.pmd;
 
+import java.util.List;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import org.sonar.api.batch.fs.internal.TestInputFileBuilder;
+import org.sonar.api.batch.fs.InputFile;
+import org.junit.jupiter.api.io.TempDir;
+import net.sourceforge.pmd.lang.rule.RuleSetLoader;
+import net.sourceforge.pmd.lang.rule.RuleSet;
+import net.sourceforge.pmd.lang.LanguageRegistry;
 import net.sourceforge.pmd.lang.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +47,7 @@ class PmdTemplateTest {
             "6", "7", "8", "9", "1.9", "10", "1.10", "11", "1.11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"
     })
     void verifyCanHandleJavaLanguageVersion(String javaVersion) {
-        final Language language = PmdTemplate
+        final Language language = JavaLanguageVersions
                 .languageVersion(javaVersion)
                 .getLanguage();
 
@@ -48,7 +58,7 @@ class PmdTemplateTest {
     void should_fail_on_invalid_java_version() {
 
         // when
-        final Throwable thrown = catchThrowable(() -> PmdTemplate.create("12.2", mock(ClassLoader.class), StandardCharsets.UTF_8));
+        final Throwable thrown = catchThrowable(() -> PmdTemplate.create(JavaLanguageVersions.languageVersion("12.2"), mock(ClassLoader.class), StandardCharsets.UTF_8));
 
         // then
         assertThat(thrown)
@@ -59,7 +69,7 @@ class PmdTemplateTest {
     void shouldnt_fail_on_valid_java_version() {
 
         // when
-        PmdTemplate result = PmdTemplate.create("6", mock(ClassLoader.class), StandardCharsets.UTF_8);
+        PmdTemplate result = PmdTemplate.create(JavaLanguageVersions.languageVersion("6"), mock(ClassLoader.class), StandardCharsets.UTF_8);
 
         // then
         assertThat(result)
@@ -72,14 +82,29 @@ class PmdTemplateTest {
     @Test
     void should_set_classloader() {
         ClassLoader classloader = mock(ClassLoader.class);
-        PmdTemplate pmdTemplate = PmdTemplate.create("6", classloader, StandardCharsets.UTF_8);
+        PmdTemplate pmdTemplate = PmdTemplate.create(JavaLanguageVersions.languageVersion("6"), classloader, StandardCharsets.UTF_8);
         assertThat(pmdTemplate.configuration().getClassLoader()).isEqualTo(classloader);
     }
 
     @Test
     void should_set_encoding() {
-        PmdTemplate pmdTemplate = PmdTemplate.create("6", mock(ClassLoader.class), StandardCharsets.UTF_16BE);
+        PmdTemplate pmdTemplate = PmdTemplate.create(JavaLanguageVersions.languageVersion("6"), mock(ClassLoader.class), StandardCharsets.UTF_16BE);
         assertThat(pmdTemplate.configuration().getSourceEncoding()).isEqualTo(StandardCharsets.UTF_16BE);
     }
 
+    @Test
+    void should_keep_configured_java_version_when_processing_files(@TempDir Path directory) throws IOException {
+        final Path source = Files.writeString(directory.resolve("A.java"), "class A {}");
+        final InputFile inputFile = TestInputFileBuilder.create("", directory.toFile(), source.toFile())
+                .setLanguage(PmdConstants.LANGUAGE_JAVA_KEY)
+                .build();
+        final PmdTemplate template = PmdTemplate.create(JavaLanguageVersions.languageVersion("8"), getClass().getClassLoader(), StandardCharsets.UTF_8);
+        final RuleSet ruleSet = new RuleSetLoader().loadFromResource("category/java/errorprone.xml");
+
+        template.process(List.of(inputFile), ruleSet);
+
+        final Language java = LanguageRegistry.PMD.getLanguageById(PmdConstants.LANGUAGE_JAVA_KEY);
+        assertThat(template.configuration().getLanguageVersionDiscoverer().getDefaultLanguageVersion(java).getVersion())
+                .isEqualTo("1.8");
+    }
 }

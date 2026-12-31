@@ -51,9 +51,10 @@ class PmdPluginTest {
         // then
         final List extensions = context.getExtensions();
         assertThat(extensions)
-                .hasSize(9)
+                .hasSize(10)
                 .contains(
                         PmdSensor.class,
+                        JavaAndKotlinRuleRepositories.class,
                         PmdConfiguration.class,
                         PmdJavaExecutor.class,
                         PmdKotlinExecutor.class,

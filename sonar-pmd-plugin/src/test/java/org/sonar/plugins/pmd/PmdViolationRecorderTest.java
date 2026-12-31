@@ -36,6 +36,7 @@ import org.sonar.api.batch.sensor.issue.NewIssueLocation;
 import org.sonar.api.rule.RuleKey;
 
 import java.io.File;
+import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -46,7 +47,9 @@ class PmdViolationRecorderTest {
     private final ActiveRules mockActiveRules = mock(ActiveRules.class);
     private final SensorContext mockContext = mock(SensorContext.class);
 
-    private final PmdViolationRecorder subject = new PmdViolationRecorder(spiedFs, mockActiveRules);
+    private final PmdViolationRecorder subject = new PmdViolationRecorder(spiedFs, mockActiveRules, () -> Map.of(
+            PmdConstants.LANGUAGE_JAVA_KEY, PmdConstants.MAIN_JAVA_REPOSITORY_KEY,
+            PmdConstants.LANGUAGE_APEX_KEY, PmdConstants.MAIN_APEX_REPOSITORY_KEY));
 
     @Test
     void should_convert_pmd_violation_to_sonar_violation() {
@@ -112,9 +115,29 @@ class PmdViolationRecorderTest {
         verifyNoMoreInteractions(mockContext);
     }
 
+    @Test
+    void should_record_apex_violation_in_apex_repository_when_java_has_the_same_rule() {
+
+        // given
+        final File file = new File("src/source.cls");
+        addToFileSystem(file);
+        final ActiveRule activeRule = mock(ActiveRule.class);
+        when(mockActiveRules.find(RuleKey.of(PmdConstants.MAIN_JAVA_REPOSITORY_KEY, "RULE"))).thenReturn(activeRule);
+        when(mockActiveRules.find(RuleKey.of(PmdConstants.MAIN_APEX_REPOSITORY_KEY, "RULE"))).thenReturn(activeRule);
+        final NewIssue newIssue = mock(NewIssue.class, RETURNS_DEEP_STUBS);
+        when(mockContext.newIssue()).thenReturn(newIssue);
+
+        // when
+        subject.saveViolation(createPmdViolation(file, "RULE"), mockContext);
+
+        // then
+        verify(newIssue).forRule(RuleKey.of(PmdConstants.MAIN_APEX_REPOSITORY_KEY, "RULE"));
+    }
+
     private DefaultInputFile addToFileSystem(File file) {
         DefaultInputFile inputFile = TestInputFileBuilder
                 .create("test", spiedFs.baseDir(), file.getAbsoluteFile())
+                .setLanguage(file.getName().endsWith(".cls") ? PmdConstants.LANGUAGE_APEX_KEY : PmdConstants.LANGUAGE_JAVA_KEY)
                 .setContents("This\nis\na text\nfile.")
                 .build();
         spiedFs.add(inputFile);

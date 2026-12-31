@@ -44,6 +44,7 @@ public class PmdPlugin implements Plugin {
                 PmdRulesDefinition.class,
                 PmdKotlinRulesDefinition.class,
                 PmdViolationRecorder.class,
+                JavaAndKotlinRuleRepositories.class,
                 DefaultClasspathProvider.class
         );
     }

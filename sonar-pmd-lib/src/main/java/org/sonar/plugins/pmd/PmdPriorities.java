@@ -21,8 +21,8 @@ package org.sonar.plugins.pmd;
 
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import org.sonar.api.batch.rule.ActiveRule;
 import org.sonar.api.rule.Severity;
@@ -36,11 +36,11 @@ public final class PmdPriorities {
         // only static methods
     }
 
-    public static org.sonar.api.rules.RulePriority sonarPrioOf(@Nonnull PmdRule pmdRule) {
+    public static RulePriority sonarPrioOf(@NonNull PmdRule pmdRule) {
         return toSonarPrio(pmdRule.getPriority());
     }
 
-    public static org.sonar.api.rules.RulePriority toSonarPrio(@Nullable Integer pmdPrioLevel) {
+    public static RulePriority toSonarPrio(@Nullable Integer pmdPrioLevel) {
         String severity = toSonarSeverity(pmdPrioLevel);
         return (severity != null) ? RulePriority.valueOf(severity) : null;
     }
@@ -53,15 +53,15 @@ public final class PmdPriorities {
         return (index < NUM_SEVERITIES) ? Severity.ALL.get(index) : null;
     }
 
-    public static Integer fromSonarPrio(org.sonar.api.rules.RulePriority priority) {
+    public static Integer fromSonarPrio(RulePriority priority) {
         return Math.abs(priority.ordinal() - NUM_SEVERITIES);
     }
 
-    public static Integer fromSonarSeverity(@Nonnull String severity) {
+    public static Integer fromSonarSeverity(@NonNull String severity) {
         return Math.abs(NUM_SEVERITIES - Severity.ALL.indexOf(severity));
     }
 
-    public static Integer ofSonarRule(@Nonnull ActiveRule sonarRule) {
+    public static Integer ofSonarRule(@NonNull ActiveRule sonarRule) {
         return fromSonarSeverity(sonarRule.severity().toUpperCase(Locale.ENGLISH));
     }
 }

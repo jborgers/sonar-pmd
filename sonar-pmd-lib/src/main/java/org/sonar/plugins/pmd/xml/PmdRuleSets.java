@@ -51,21 +51,29 @@ public class PmdRuleSets {
     private static PmdRuleScopeRegistry createRegistry() {
         try {
             PmdRuleScopeRegistry registry = PmdRuleScopeRegistry.getInstance();
-            registry.addXmlResources(
-                    "/org/sonar/plugins/pmd/rules-java.xml",
-                    "/org/sonar/plugins/pmd/rules-kotlin.xml"
-            );
 
             ClassLoader cl = PmdRuleSets.class.getClassLoader();
 
-            loadPluginProvidedSonarRules(cl, registry);
+            loadPmdJavaAndKotlineRules(cl, registry);
+            loadChildPmdPluginProvidedSonarRules(cl, registry);
 
             loadJPinpointPluginRules(cl, registry);
 
             return registry;
         } catch (Exception e) {
             LOG.error("Failed to initialize PMD scope registry, using empty registry", e);
-            return PmdRuleScopeRegistry.getInstance(); // Empty or minimal fallback
+            return PmdRuleScopeRegistry.getInstance();
+        }
+    }
+
+    private static void loadPmdJavaAndKotlineRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
+        String javaPath = "org/sonar/plugins/pmd/rules-java.xml";
+        String kotlinPath = "org/sonar/plugins/pmd/rules-kotlin.xml";
+        if (cl.getResource(javaPath) != null) {
+            registry.addXmlResources("/" + javaPath);
+        }
+        if (cl.getResource(kotlinPath) != null) {
+            registry.addXmlResources("/" + kotlinPath);
         }
     }
 
@@ -87,9 +95,9 @@ public class PmdRuleSets {
         }
     }
 
-    private static void loadPluginProvidedSonarRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
+    private static void loadChildPmdPluginProvidedSonarRules(ClassLoader cl, PmdRuleScopeRegistry registry) {
+        String indexResource = "META-INF/sonar-pmd/sonar-pmd-rules-paths.txt";
         // Support a generic index file that child plugins can ship to declare arbitrary rule XML paths
-        String indexResource = "META-INF/sonar-pmd/sonar-pmd-rules-paths.txt"; // each line: a classpath resource path to an XML
         try {
             Enumeration<URL> indexUrls = cl.getResources(indexResource);
             int processedIndexes = 0;

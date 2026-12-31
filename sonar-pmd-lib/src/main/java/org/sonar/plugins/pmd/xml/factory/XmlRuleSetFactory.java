@@ -24,6 +24,7 @@ import org.jdom2.Element;
 import org.jdom2.JDOMException;
 import org.jdom2.Namespace;
 import org.jdom2.input.SAXBuilder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.sonar.api.utils.ValidationMessages;
@@ -31,7 +32,6 @@ import org.sonar.plugins.pmd.xml.PmdProperty;
 import org.sonar.plugins.pmd.xml.PmdRule;
 import org.sonar.plugins.pmd.xml.PmdRuleSet;
 
-import javax.annotation.Nullable;
 import javax.xml.XMLConstants;
 import java.io.IOException;
 import java.io.Reader;
@@ -52,7 +52,6 @@ public class XmlRuleSetFactory implements RuleSetFactory {
         this.source = source;
         this.messages = messages;
     }
-
 
     private List<Element> getChildren(Element parent, String childName, @Nullable Namespace namespace) {
         if (namespace == null) {
