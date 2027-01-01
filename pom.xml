@@ -78,7 +78,7 @@
     <jdom2.version>2.0.6.1</jdom2.version>
     <!-- Sonar settings -->
     <version.sonar-packaging.plugin>1.24.0.2621</version.sonar-packaging.plugin>
-    <sonar-plugin-api-impl.version>25.11.0.114957</sonar-plugin-api-impl.version>
+    <sonar-plugin-api-impl.version>26.12.0.136340</sonar-plugin-api-impl.version>
     <sonar-plugin-api.version>13.4.0.3221</sonar-plugin-api.version>
     <sonar-java.version>8.20.0.40630</sonar-java.version>
     <sslr.squid.bridge.version>2.7.1.392</sslr.squid.bridge.version>
